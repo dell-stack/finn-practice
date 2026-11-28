@@ -643,7 +643,7 @@ function record(ok){
 }
 function showNext(){
   touchSession();
-  cur.stage.append(h("button",{class:"go pop",onclick:()=>{ qi++; if(qi < queue.length && timeToStop()) return finish(true); showItem(); }},"Next →"));
+  cur.stage.append(h("button",{class:"go pop",onclick:()=>{ qi++; showItem(); }},"Next →"));
 }
 
 /* ---------- tutor bubble ---------- */
@@ -831,7 +831,7 @@ function sessionPanel(){
   sel.value = String(sessionLimitMin());
   sel.addEventListener("change",()=>store.set("sessionLimit", +sel.value));
   return h("div",{class:"panel"}, h("h2",{},"Session length"),
-    h("p",{},"After this long, Pip finishes the question he's on and says it's a great place to stop. Short, regular practice works better than long sittings at his age."),
+    h("p",{},"Finn always gets to finish the lesson he's on. After this long, the home screen suggests it's a great place to stop. Short, regular practice works better than long sittings at his age."),
     h("div",{class:"tbtns",style:"align-items:center"}, sel));
 }
 
