@@ -10,7 +10,7 @@ const fs = require('fs');
   await p.goto(url, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(800);
   const list = await p.evaluate(() => {
     const raw = []; const add = (t, lang = "en-US") => { if (t) raw.push([String(t), lang]); };
-    ["Ooh, remember this one? Let's see.", "Okay, let's try this one again. I bet you've got it now."].forEach(x => add(x));
+    ["Remember this one? Let's see.", "Okay, let's try this one again. I bet you've got it now."].forEach(x => add(x));
     [...PRAISE_SOLO, ...PRAISE_HELP, ...NOT_YET].forEach(x => add(x));
     ["And you earned a sticker for not giving up!", "You remembered! That's a sticker for you.", "Give it another try. I know you can do this.",
      "Let's try the hint button together.", "Tap Next when you're ready, and then we can talk about the next one.",
@@ -38,7 +38,9 @@ const fs = require('fs');
         (it.sounds || []).forEach(s => add(s.say, "en-US"));
         if (it.sentence) it.sentence.split(" ").forEach(w => add(w.replace(/[.,!?]/g, ""), "en-US"));
         if (it.type === "build") { add(it.word, it.lang || "en-US"); (it.tiles || []).forEach(c => add(c, it.lang || "en-US")); }
-        const ans = it.type === "number" ? String(answerOf(it)) : it.type === "build" ? it.word : it.type === "choice" ? (it.options[it.answer].label || it.options[it.answer].say || "this one") : null;
+        let ans = it.type === "number" ? String(answerOf(it)) : it.type === "build" ? it.word : it.type === "choice" ? (it.options[it.answer].label || it.options[it.answer].say || "this one") : null;
+        if (ans && it.type === "build" && it.lang === "fr-FR") ans = "«" + ans + "»";
+        if (ans && it.type === "choice" && it.options[it.answer].lang === "fr-FR" && it.options[it.answer].say) ans = "«" + it.options[it.answer].say + "»";
         if (ans) add(`It's ${ans}. That one's tricky! Don't worry, we'll come back to it in a little bit.`);
       }
     }

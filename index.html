@@ -156,6 +156,7 @@ textarea{width:100%;box-sizing:border-box;min-height:140px;font:14px/1.4 ui-mono
      build   {text, pic, word, tiles:[...], lang?}
      repeat  {text, listen:{say,lang}}
    every item: say (spoken prompt), hints:[nudge, strategy], worked (solved twin), explain?:{q, options}
+   French inside an English line goes in «…» so it is shown in italics and spoken by the French voice.
    ============================================================ */
 const SAMPLE_LESSONS = [
 { id:"mid-math-tens-ones", subject:"math", title:"Numbers to 40: tens and ones", skills:["tens and ones to 40","compare numbers","add within 40","subtract within 40 (take from the 10)","count by tens"], source:"Sample (Singapore Math 1B, mid-year)",
@@ -196,31 +197,31 @@ const SAMPLE_LESSONS = [
   items:[
   {type:"choice", text:"Listen. Tap the number.", say:"Listen, then tap the number.", listen:{say:"douze",lang:"fr-FR"},
    options:[{label:"2",say:"deux",lang:"fr-FR"},{label:"12",say:"douze",lang:"fr-FR"},{label:"20",say:"vingt",lang:"fr-FR"}], answer:1,
-   hints:["Listen again, slowly. Tap each number to hear it.","Deux is 2. Douze sounds like deux with a z on the end. Vingt is 20."],
-   worked:"Onze is 11. Treize is 13. They both end with a z sound, like douze."},
+   hints:["Listen again, slowly. Tap each number to hear it.","«Deux» is 2. «Douze» sounds like «deux» with a z on the end. «Vingt» is 20."],
+   worked:"«Onze» is 11. «Treize» is 13. They both end with a z sound, like «douze»."},
   {type:"choice", text:"Listen. Who is it?", say:"Listen, then tap the person.", listen:{say:"la sœur",lang:"fr-FR"},
    options:[{pic:"👩",say:"la maman",lang:"fr-FR"},{pic:"👨",say:"le papa",lang:"fr-FR"},{pic:"👦",say:"le frère",lang:"fr-FR"},{pic:"👧",say:"la sœur",lang:"fr-FR"}], answer:3,
-   hints:["Listen again. Tap each person to hear their word.","La sœur is a girl, like a big or little sister."],
-   worked:"Le frère is the brother. La maman is mom."},
+   hints:["Listen again. Tap each person to hear their word.","«La sœur» is a girl, like a big or little sister."],
+   worked:"«Le frère» is the brother. «La maman» is mom."},
   {type:"choice", text:"Listen. Which picture matches?", say:"Listen to the sentence. Which picture matches?", listen:{say:"Il y a trois chats.",lang:"fr-FR"},
    options:[{pic:"🐱🐱"},{pic:"🐱🐱🐱"},{pic:"🐶🐶🐶"}], answer:1,
-   hints:["First listen for the animal. Then listen for the number.","Chats are cats. Trois is 3: un, deux, trois."],
-   worked:"Il y a deux chiens means there are two dogs."},
+   hints:["First listen for the animal. Then listen for the number.","«Chats» are cats. «Trois» is 3: «un, deux, trois»."],
+   worked:"«Il y a deux chiens» means there are two dogs."},
   {type:"choice", text:"Listen. Does Léo like it?", say:"Listen. Does Léo like apples?", listen:{say:"Je n'aime pas les pommes.",lang:"fr-FR"}, pic:"🍎",
    options:[{label:"👍 Yes, he likes them",say:"j'aime",lang:"fr-FR"},{label:"👎 No, he doesn't",say:"je n'aime pas",lang:"fr-FR"}], answer:1,
-   hints:["Listen for the little word 'pas'.","J'aime means I like. Je n'aime PAS means I don't like."],
-   worked:"J'aime le chocolat means I like chocolate. Yum!"},
+   hints:["Listen for the little word «pas».","«J'aime» means I like. «Je n'aime pas» means I don't like."],
+   worked:"«J'aime le chocolat» means I like chocolate. Yum!"},
   {type:"choice", text:"lundi, mardi, ___", say:"Monday, Tuesday... which day comes next?", listen:{say:"lundi, mardi",lang:"fr-FR"},
    options:[{label:"jeudi",say:"jeudi",lang:"fr-FR"},{label:"mercredi",say:"mercredi",lang:"fr-FR"},{label:"dimanche",say:"dimanche",lang:"fr-FR"}], answer:1,
-   hints:["Sing the days song in your head: lundi, mardi...","The third day starts with 'mer'."],
-   worked:"Jeudi comes after mercredi, and vendredi comes after jeudi."},
+   hints:["Sing the days song in your head: «lundi, mardi»...","The third day starts with «mer»."],
+   worked:"«Jeudi» comes after «mercredi», and «vendredi» comes after «jeudi»."},
   {type:"build", text:"Spell the French word.", say:"Build the French word for bread.", pic:"🥖", word:"pain", tiles:["p","a","i","n","o","m"], lang:"fr-FR",
-   hints:["Pain starts with p.","p, a, i... one more letter. You can barely hear it!"], worked:"Main means hand. It's spelled m, a, i, n."},
+   hints:["«Pain» starts with «p».","«p, a, i»... one more letter. You can barely hear it!"], worked:"«Main» means hand. It's spelled «m, a, i, n»."},
   {type:"repeat", text:"Say it out loud!", say:"Listen, then say it out loud.", listen:{say:"Je m'appelle Finn. J'ai six ans.",lang:"fr-FR"}, pic:"👋", hints:[], worked:""},
   {type:"choice", text:"Which one is family?", say:"Which word is a person in your family?",
    options:[{label:"la pomme",say:"la pomme",lang:"fr-FR"},{label:"le frère",say:"le frère",lang:"fr-FR"},{label:"mardi",say:"mardi",lang:"fr-FR"}], answer:1,
-   hints:["Tap each word to hear it. One is a food and one is a day.","La pomme is an apple. Mardi is Tuesday."],
-   worked:"La maman is family. Le pain is food."}
+   hints:["Tap each word to hear it. One is a food and one is a day.","«La pomme» is an apple. «Mardi» is Tuesday."],
+   worked:"«La maman» is family. «Le pain» is food."}
 ]},
 { id:"mid-english-digraphs", subject:"english", title:"sh, ch, th and magic e", skills:["digraphs sh ch th","magic e (long vowels)","blends","sight words","read and answer"], source:"Sample (grade 1, mid-year)",
   items:[
@@ -300,7 +301,7 @@ let CLIPS = null;
 try{ fetch("audio/manifest.json").then(r=>r.ok ? r.json() : []).then(a=>{ CLIPS = new Set(a); }).catch(()=>{ CLIPS = new Set(); }); }catch(e){ CLIPS = new Set(); }
 function sentences(said){ return (String(said).match(/[^.!?]+[.!?]*\s*|[.!?]+\s*/g)||[]).map(x=>x.trim()).filter(Boolean); }
 function clipId(lang, sentence){
-  const k = lang.slice(0,2)+"|"+sentence.replace(/\s+/g," ").trim();
+  const k = "v2|"+lang.slice(0,2)+"|"+sentence.replace(/\s+/g," ").trim();
   let h = 0x811c9dc5; for(const ch of k){ h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193)>>>0; }
   return h.toString(36);
 }
@@ -334,7 +335,7 @@ function speak(text, lang="en-US", rate=1){
   }
   if(tts && (pref==="auto" || pref==="claude")){
     try{ speechSynthesis.cancel(); }catch(e){}
-    tts.speak(said, {language: key==="fr" ? "fr" : "en", rate: Math.max(0.7, Math.min(1.2, rate*0.97)), voice: key==="fr" ? "airy" : "buttery"}).catch(()=>{});
+    tts.speak(said.replace(/[«»]/g,""), {language: key==="fr" ? "fr" : "en", rate: Math.max(0.7, Math.min(1.2, rate*0.97)), voice: key==="fr" ? "airy" : "buttery"}).catch(()=>{});
     return;
   }
   try{
@@ -342,7 +343,7 @@ function speak(text, lang="en-US", rate=1){
   }catch(e){}
   try{
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(said);
+    const u = new SpeechSynthesisUtterance(said.replace(/[«»]/g,""));
     const v = pickVoice(lang);
     u.lang = v ? v.lang : lang;
     if(v) u.voice = v;
@@ -425,7 +426,7 @@ function showItem(){
   else if(q.retry) stage.append(h("span",{class:"badge"},"Let's try this one again"));
   renderItem(stage, it);
   app.append(stage, tutorBar());
-  const intro = q.review ? "Ooh, remember this one? Let's see. " : q.retry ? "Okay, let's try this one again. I bet you've got it now. " : "";
+  const intro = q.review ? "Remember this one? Let's see. " : q.retry ? "Okay, let's try this one again. I bet you've got it now. " : "";
   setTutor(intro + (it.say||it.text), {speak:false});
   setTimeout(()=>sayPrompt(false, intro), 250);
 }
@@ -585,9 +586,9 @@ function renderRepeat(stage,it){
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 
 /* ---------- checking + the hint ladder ---------- */
-const PRAISE_SOLO = ["Yes! You figured that out all by yourself.","Ooh, nice! You really thought about that one.","You got it, Finn! Nice careful work.","That's right! I could tell you were thinking hard."];
+const PRAISE_SOLO = ["Yes! You figured that out all by yourself.","Nice! You really thought about that one.","You got it, Finn! Nice careful work.","That's right! I could tell you were thinking hard."];
 const PRAISE_HELP = ["You did it! You kept going, and you got it.","Yes! See? Using the hint really helped.","There you go! Trying again is how your brain gets stronger.","You got it, Finn! That was a tricky one, and you didn't give up."];
-const NOT_YET = ["Hmm, not quite. That's okay!","Ooh, not yet. Let's think about it together.","Almost! Let's take another look.","Not quite, but that's how we learn."];
+const NOT_YET = ["Hmm, not quite. That's okay!","Not yet. Let's think about it together.","Almost! Let's take another look.","Not quite, but that's how we learn."];
 const pick = a => a[Math.floor(Math.random()*a.length)];
 
 function check(ok){
@@ -610,8 +611,8 @@ function check(ok){
 }
 function explainReply(o){
   if(/not sure/i.test(o)) return "That's okay! Next time, try telling yourself why. It helps you remember.";
-  if(/just knew/i.test(o)) return "Ooh, you remembered it! That makes the next one easier.";
-  return "Ooh, good thinking! That's a great way to do it. You can use it again next time.";
+  if(/just knew/i.test(o)) return "You remembered it! That makes the next one easier.";
+  return "Good thinking! That's a great way to do it. You can use it again next time.";
 }
 function climb(fromWrong){
   const it = cur.it, H = it.hints||[];
@@ -624,10 +625,13 @@ function climb(fromWrong){
   // after the worked example, show the answer kindly and schedule a retry later
   if(fromWrong && lvl>=4){
     cur.done = true; record(false);
-    const ans = it.type==="number" ? String(answerOf(it)) : it.type==="build" ? it.word : (it.options[it.answer].label || it.options[it.answer].say || "this one");
+    let ans = it.type==="number" ? String(answerOf(it)) : it.type==="build" ? it.word : (it.options[it.answer].label || it.options[it.answer].say || "this one");
+    let ansSaid = ans;  // French answers are said in French
+    if(it.type==="build" && it.lang==="fr-FR") ansSaid = "«"+ans+"»";
+    if(it.type==="choice" && it.options[it.answer].lang==="fr-FR" && it.options[it.answer].say) ansSaid = "«"+it.options[it.answer].say+"»";
     if(it.type==="choice") cur.optEls[it.answer].classList.add("right");
     if(cur.box){ cur.box.textContent = ans; }
-    setTutor(`It's ${ans}. That one's tricky! Don't worry, we'll come back to it in a little bit.`, {mood:""});
+    setTutor(`It's ${ansSaid}. That one's tricky! Don't worry, we'll come back to it in a little bit.`, {mood:""});
     if(!cur.q.retry) queue.push({it, i:cur.q.i, retry:true});
     showNext(); return;
   }
@@ -652,7 +656,7 @@ function tutorBar(){
   const extra = h("div",{class:"tbtns"});
   const base = h("div",{class:"tbtns"},
     h("button",{class:"tbtn",onclick:()=>{ if(!cur.done) climb(false); }},"💡 Hint"),
-    h("button",{class:"tbtn",onclick:()=>speak(say.textContent,"en-US")},"🔊 Say it again"));
+    h("button",{class:"tbtn",onclick:()=>speak(say.dataset.raw||say.textContent,"en-US")},"🔊 Say it again"));
   const talkBtn = h("button",{class:"tbtn ask",onclick:()=>openTalk()},"🎤 Talk to Pip");
   const askBtn = h("button",{class:"tbtn",hidden:true,onclick:()=>openAsk()},"🙋 I'm stuck");
   base.append(talkBtn, askBtn);
@@ -663,7 +667,9 @@ function tutorBar(){
 }
 function setTutor(text, {mood="", speak:sp=true, buttons=null}={}){
   const t = cur.t; if(!t) return;
-  t.say.textContent = text;
+  // «French» inside an English line is shown in italics and spoken by the French voice
+  t.say.dataset.raw = text;
+  t.say.replaceChildren(...String(text).split(/(«[^»]*»)/).filter(Boolean).map(part=>part[0]==="«" ? h("i",{lang:"fr"},part.slice(1,-1)) : part));
   t.bubble.className = "bubble" + (mood ? " "+mood : "");
   t.extra.replaceChildren(...(buttons||[]).map(([label,fn])=>h("button",{class:"tbtn",onclick:fn},label)));
   if(sp) speak(text, "en-US");
@@ -680,7 +686,7 @@ async function askPip(ask){
   const it = cur.it, ans = answerOf(it);
   const ansText = it.type==="choice" ? (it.options[ans].label || it.options[ans].say || "") : String(ans);
   setTutor("Pip is thinking…", {speak:false}); cur.t.say.classList.add("thinking");
-  const prompt = `You are Pip, a warm tutor for Finn, a 6-year-old first grader. You speak out loud to him, so write for the ear. Sound like a kind, playful grown-up friend sitting next to him: use contractions, little words like "ooh", "hmm" and "okay", and sometimes his name. Never sound like a robot or a teacher reading a script.
+  const prompt = `You are Pip, a warm tutor for Finn, a 6-year-old first grader. You speak out loud to him, so write for the ear. Sound like a kind, playful grown-up friend sitting next to him: use contractions, little words like "hmm" and "okay", and sometimes his name. Never sound like a robot or a teacher reading a script.
 ${L.subject==="math" ? "His school uses Singapore Math. Use its words: number bond, part, whole, make 10, count on, bar model. Steer him to make a 10 or think part-whole, not to count by ones." : ""}
 RULES (follow every one):
 - NEVER say, spell, or hint the final answer itself. The answer is "${ansText}". Do not write it, its digits, or its letters in order.
