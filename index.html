@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Finn's Practice">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#EAF3FA">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Finn's Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&display=swap">
+<style>
+/* Layout: one big task per screen, a friendly tutor bubble pinned below, giant tap targets for a 6-year-old on an iPad. */
+:root{
+  --bg:#EAF3FA; --card:#FFFFFF; --ink:#1D2B44; --soft:#5B6B84; --line:#C9D8E6;
+  --sun:#FFC83D; --sun-ink:#3A2A00; --sky:#2F7DD1; --ok:#1F9D63; --ok-bg:#DDF5E8; --oops:#D9663B; --oops-bg:#FCE9E0;
+  --mathc:#2F7DD1; --frc:#7A4CC2; --enc:#1F9D63;
+  --dotA:#2F7DD1; --dotB:#F08A24;
+  --font:"Andika","Comic Sans MS","Trebuchet MS",system-ui,sans-serif;
+  --display:"Baloo 2","Andika",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111A28; --card:#1B283B; --ink:#EAF1FA; --soft:#A7B5C9; --line:#33455F;
+  --sun:#FFC83D; --sun-ink:#3A2A00; --sky:#6FB1F5; --ok:#46C98A; --ok-bg:#163A2B; --oops:#F29A72; --oops-bg:#3E2419;
+  --mathc:#6FB1F5; --frc:#B08CF0; --enc:#46C98A; --dotA:#6FB1F5; --dotB:#F5A55A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111A28; --card:#1B283B; --ink:#EAF1FA; --soft:#A7B5C9; --line:#33455F;
+  --sun:#FFC83D; --sun-ink:#3A2A00; --sky:#6FB1F5; --ok:#46C98A; --ok-bg:#163A2B; --oops:#F29A72; --oops-bg:#3E2419;
+  --mathc:#6FB1F5; --frc:#B08CF0; --enc:#46C98A; --dotA:#6FB1F5; --dotB:#F5A55A; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:20px;line-height:1.4;-webkit-tap-highlight-color:transparent;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
+.wrap{max-width:900px;margin:0 auto;padding-block:16px 24px;display:flex;flex-direction:column;gap:16px;min-height:100%;box-sizing:border-box}
+h1,h2{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.1}
+h1{font-size:2.2rem}
+.muted{color:var(--soft)}
+/* Home */
+.hello{display:flex;align-items:center;gap:14px}
+.subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.subj{background:var(--card);border:3px solid var(--line);border-radius:28px;padding:22px;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:180px}
+.subj .tag{font-family:var(--display);font-size:1.9rem;line-height:1}
+.subj .what{color:var(--soft);font-size:1rem}
+.subj .big{font-size:3.2rem;line-height:1}
+.subj.math{border-color:var(--mathc)} .subj.math .tag{color:var(--mathc)}
+.subj.french{border-color:var(--frc)} .subj.french .tag{color:var(--frc)}
+.subj.english{border-color:var(--enc)} .subj.english .tag{color:var(--enc)}
+.badge{display:inline-block;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;background:var(--bg);border-radius:99px;padding:2px 10px;color:var(--soft);align-self:flex-start}
+.homefoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:auto}
+.linkbtn{background:none;border:2px solid var(--line);border-radius:99px;padding:10px 18px;font-size:1rem;color:var(--soft)}
+/* Lesson */
+.top{display:flex;align-items:center;gap:12px}
+.iconbtn{width:64px;height:64px;border-radius:20px;border:3px solid var(--line);background:var(--card);font-size:1.7rem;display:grid;place-items:center;flex:none}
+.dots{display:flex;gap:8px;flex-wrap:wrap;flex:1;justify-content:center}
+.dot{width:18px;height:18px;border-radius:50%;background:var(--line)}
+.dot.done{background:var(--ok)} .dot.now{background:var(--sun);transform:scale(1.25)}
+.stage{background:var(--card);border-radius:32px;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;flex:1;min-width:0}
+.prompt{font-size:1.5rem;font-weight:700;max-width:28ch}
+.prompt .listen{margin-left:8px}
+.eq{font-family:var(--display);font-size:3.6rem;line-height:1;letter-spacing:.02em}
+.answerbox{display:inline-block;min-width:1.6em;border-bottom:6px solid var(--sun);color:var(--sky)}
+.pad{display:grid;grid-template-columns:repeat(5,72px);gap:10px;justify-content:center}
+.key{height:72px;border-radius:20px;border:3px solid var(--line);background:var(--bg);font-family:var(--display);font-size:2rem}
+.key.wide{grid-column:span 2}
+.go{background:var(--sun);color:var(--sun-ink);border:none;border-radius:24px;font-family:var(--display);font-size:1.8rem;padding:14px 40px;min-height:72px}
+.go:disabled{opacity:.4}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;width:100%;max-width:720px}
+.opt{min-height:120px;border-radius:24px;border:4px solid var(--line);background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;font-size:1.5rem;font-weight:700}
+.opt .pic{font-size:3.4rem;line-height:1}
+.opt .swatch{width:84px;height:84px;border-radius:50%;border:4px solid rgba(0,0,0,.15)}
+.opt .picbg{width:110px;height:96px;border-radius:20px;display:grid;place-items:center;font-size:3.4rem}
+.opt.out{opacity:.25;pointer-events:none}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.sounds{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.snd{width:88px;height:96px;border-radius:22px;border:4px solid var(--enc);background:var(--bg);font-family:var(--display);font-size:2.8rem}
+.snd.lit{background:var(--ok-bg)}
+.bigpic{font-size:6rem;line-height:1}
+.slots{display:flex;gap:10px;justify-content:center}
+.slot{width:76px;height:88px;border-radius:18px;border:4px dashed var(--line);background:var(--bg);font-family:var(--display);font-size:2.8rem;display:grid;place-items:center}
+.slot.filled{border-style:solid;border-color:var(--sky)}
+.tiles{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.tile{width:76px;height:80px;border-radius:18px;border:3px solid var(--line);background:var(--card);box-shadow:0 4px 0 var(--line);font-family:var(--display);font-size:2.6rem}
+.tile.used{visibility:hidden}
+.sentence{font-size:2rem;font-weight:700;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.word{background:none;border:none;border-bottom:3px dotted var(--line);padding:0 2px;font-size:inherit;font-weight:inherit}
+/* visuals */
+.vis{display:flex;gap:18px;justify-content:center;align-items:center;flex-wrap:wrap}
+.frame{display:grid;grid-template-columns:repeat(5,40px);grid-template-rows:repeat(2,40px);gap:4px;padding:6px;border:3px solid var(--ink);border-radius:10px}
+.cell{border-radius:6px;background:var(--bg);display:grid;place-items:center}
+.cell i{width:30px;height:30px;border-radius:50%;display:block}
+.cell i.a{background:var(--dotA)} .cell i.b{background:var(--dotB)}
+.cell i.x{background:var(--line);position:relative}
+.cell i.x::after{content:"";position:absolute;left:-3px;right:-3px;top:13px;height:4px;background:var(--oops);transform:rotate(-40deg);border-radius:2px}
+.bond{width:200px;height:auto;max-width:100%}.barm{width:320px;height:auto;max-width:100%}
+.bl{stroke:var(--ink);stroke-width:3;fill:none}
+.bc{fill:var(--card);stroke:var(--ink);stroke-width:3}.bc.whole{fill:var(--bg)}
+.br{stroke:var(--ink);stroke-width:2.5}.br.a{fill:color-mix(in srgb,var(--dotA) 35%,var(--card))}.br.b{fill:color-mix(in srgb,var(--dotB) 35%,var(--card))}
+.bt{font-family:var(--display);font-size:30px;font-weight:800;text-anchor:middle;fill:var(--ink)}.bt.sm{font-size:26px}.bt.q{fill:var(--sky)}
+.sticker{display:flex;align-items:center;gap:12px;background:var(--ok-bg);border:3px solid var(--ok);border-radius:20px;padding:10px 18px;font-weight:700;font-size:1.1rem}
+.stk{font-size:2.6rem;line-height:1}
+.bigsticker{font-size:5.5rem;line-height:1}
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:12px;width:100%;max-width:720px}
+.bslot{aspect-ratio:1;border-radius:20px;border:3px dashed var(--line);display:grid;place-items:center;font-size:3rem;background:var(--bg)}
+.bslot.got{border-style:solid;border-color:var(--sun);background:var(--card)}
+.donebanner{background:var(--ok-bg);border:3px solid var(--ok);border-radius:24px;padding:16px 20px;font-size:1.2rem;font-weight:700}
+.talkrow{display:flex;gap:10px;flex-wrap:wrap;width:100%}
+.talkbox{flex:1;min-width:0;min-height:60px;font:inherit;font-size:1.3rem;border-radius:18px;border:3px solid var(--frc);background:var(--card);color:var(--ink);padding:8px 14px}
+.tbtn.send{background:var(--sun);color:var(--sun-ink);border-color:var(--sun);font-weight:700}
+.tbtn.mic.live{background:var(--oops-bg);border-color:var(--oops)}
+.note p{margin:0 0 8px}
+.linkbtn.book-btn{font-size:1.25rem;font-weight:700;color:var(--ink);border:3px solid var(--sun);background:var(--card);min-height:64px;padding:10px 22px}
+.showvis{background:none;border:2px dashed var(--line);border-radius:16px;padding:10px 16px;font-size:1rem;color:var(--soft)}
+/* tutor */
+.tutor{display:flex;gap:14px;align-items:flex-start;position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+.pip{width:72px;height:72px;flex:none}
+.bubble{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:14px 18px;flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.bubble.ok{border-color:var(--ok);background:var(--ok-bg)}
+.bubble.oops{border-color:var(--oops);background:var(--oops-bg)}
+.bubble .say{font-size:1.25rem}
+.tbtns{display:flex;gap:10px;flex-wrap:wrap}
+.tbtn{border:2px solid var(--line);background:var(--bg);border-radius:99px;padding:10px 16px;font-size:1.05rem;min-height:52px}
+.tbtn.ask{border-color:var(--frc);color:var(--frc);font-weight:700}
+.thinking{color:var(--soft);font-style:italic}
+/* end + grownups */
+.list{width:100%;max-width:640px;text-align:left;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:14px;background:var(--bg);font-size:1rem}
+.panel{background:var(--card);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px;font-size:1rem}
+.panel h2{font-size:1.5rem}
+.panel p{margin:0;max-width:65ch}
+textarea{width:100%;box-sizing:border-box;min-height:140px;font:14px/1.4 ui-monospace,Menlo,monospace;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
+.hold{position:relative;overflow:hidden}
+.hold .fill{position:absolute;inset:0;width:0;background:var(--sun);opacity:.5;transition:none}
+.status{font-size:.95rem;color:var(--soft)}
+@media (max-width:520px){.pad{grid-template-columns:repeat(5,1fr)} .eq{font-size:2.8rem} .frame{grid-template-columns:repeat(5,30px);grid-template-rows:repeat(2,30px)} .cell i{width:22px;height:22px} .pip{width:52px;height:52px}}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease-out}@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.05)}100%{transform:scale(1)}}}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="app"></div>
+
+<script>
+/* ============================================================
+   LESSON FORMAT (one JSON object per lesson). A homework photo
+   becomes a new lesson by writing one of these.
+   subject: "math" | "french" | "english"
+   items[].type:
+     number  {text, expr ("8+5" / "9-4"), visual:{kind:"frames",a,b}|{kind:"take",n,take}, showVisual}
+     choice  {text, listen?:{say,lang}, sounds?:[{t,say}], sentence?, options:[{label?,pic?,color?,bg?,say?,lang?}], answer}
+     build   {text, pic, word, tiles:[...], lang?}
+     repeat  {text, listen:{say,lang}}
+   every item: say (spoken prompt), hints:[nudge, strategy], worked (solved twin), explain?:{q, options}
+   ============================================================ */
+const SAMPLE_LESSONS = [
+{ id:"sample-math-bonds", subject:"math", title:"Number bonds and making 10", skills:["number bonds to 10","add within 20 by making 10","part-whole (bar model)","subtract from 10"], source:"Sample (Singapore Math, grade 1)",
+  items:[
+  {type:"number", text:"7 + 3", expr:"7+3", say:"What is 7 plus 3? Use the ten-frame.", visual:{kind:"frames",a:7,b:3}, showVisual:true,
+   hints:["Count on from 7. Point at each orange counter.","The ten-frame is full. A full ten-frame is 10."], worked:"Watch me: 6 plus 4. 6 counters, then 4 more fill the frame. That makes 10. Now you try.",
+   explain:{q:"How did you know?",options:["I saw a full ten-frame","I counted on","I just knew"]}},
+  {type:"number", text:"6 + _ = 10", expr:"10-6", say:"Look at the number bond. The whole is 10. One part is 6. What is the other part?", visual:{kind:"bond",whole:10,a:6,b:"?"}, showVisual:true,
+   hints:["The whole is 10. One part is 6. The parts make the whole.","Count on from 6 to 10 on your fingers: 7, 8, 9, 10. How many fingers?"],
+   worked:"Watch me: the whole is 10 and one part is 7. 7... 8, 9, 10. That's 3 more, so the other part is 3. Now you try.",
+   explain:{q:"How did you know?",options:["I know my bonds of 10","I counted on","I used the ten-frame"]}},
+  {type:"number", text:"8 + 5", expr:"8+5", say:"What is 8 plus 5? Can you make a 10?", visual:[{kind:"frames",a:8,b:5},{kind:"bond",whole:5,a:2,b:3}], showVisual:false,
+   hints:["Look at the 8. How many more does 8 need to make 10?","8 needs 2. Split 5 into 2 and 3. 8 and 2 make 10. What is 10 and 3?"],
+   worked:"Watch me do 7 plus 5. 7 needs 3 to make 10. Split 5 into 3 and 2. 7 and 3 make 10. 10 and 2 make 12. Now you try 8 plus 5.",
+   explain:{q:"How did you know?",options:["I made 10 first","I counted on","I just knew"]}},
+  {type:"number", text:"13 − 3", expr:"13-3", say:"What is 13 take away 3?", visual:[{kind:"bond",whole:13,a:10,b:3},{kind:"take",n:13,take:3}], showVisual:false,
+   hints:["13 is 10 and 3. Which part is the 3 ones?","Take away the 3 ones. Which part is left?"], worked:"Watch me: 15 take away 5. 15 is 10 and 5. Take away the 5. 10 is left. Now you try."},
+  {type:"number", text:"_ + 4 = 9", expr:"9-4", say:"Look at the bar model. The whole bar is 9. One part is 4. What is the missing part?", visual:{kind:"bar",parts:["?",4],whole:9}, showVisual:true,
+   hints:["The whole is 9. One part is 4. Is the missing number a part or the whole?","To find a missing part, take the part you know away from the whole. Or count on from 4 to 9."],
+   worked:"Watch me: the whole is 7 and one part is 3. 3... 4, 5, 6, 7. That's 4, so the missing part is 4. Now you try.",
+   explain:{q:"How did you find it?",options:["Whole take away part","I counted on","I know 4 and 5 make 9"]}},
+  {type:"number", text:"6 + 6", expr:"6+6", say:"What is 6 plus 6?", visual:{kind:"frames",a:6,b:6}, showVisual:false,
+   hints:["Both parts are the same. That's a double! Do you know 5 plus 5?","5 plus 5 is 10. 6 plus 6 is one more on each side, so 2 more than 10."], worked:"Watch me: 4 plus 4. Double 4 is 8, like the legs on a spider. Now you try.",
+   explain:{q:"How did you know?",options:["It's a double","I made 10 first","I counted on"]}},
+  {type:"number", text:"Finn has 9 apples. He gets 4 more. How many now?", expr:"9+4", say:"Finn has 9 apples. He gets 4 more. How many apples does he have now?", visual:[{kind:"bar",parts:[9,4],whole:"?"},{kind:"bond",whole:4,a:1,b:3}], showVisual:false, wordProblem:true,
+   hints:["Let's draw a bar model. We know both parts, 9 and 4. Are we looking for a part or the whole?","We want the whole, so we add. 9 needs 1 to make 10. Split 4 into 1 and 3. What is 10 and 3?"],
+   worked:"Watch me: 9 cookies and 3 more. Both are parts, so I add to find the whole. 9 and 1 make 10, and 2 are left. 10 and 2 make 12. Now you try.",
+   explain:{q:"Why did you add?",options:["I needed the whole","He got more apples","I'm not sure"]}},
+  {type:"number", text:"14 − 9", expr:"14-9", say:"What is 14 take away 9? Try taking 9 from the 10.", visual:{kind:"bond",whole:14,a:10,b:4}, showVisual:false,
+   hints:["Split 14 into 10 and 4. Can you take 9 from the 10?","10 take away 9 is 1. Put the 1 with the 4. What do 1 and 4 make?"],
+   worked:"Watch me: 13 take away 9. 13 is 10 and 3. 10 take away 9 is 1. 1 and 3 make 4. Now you try."}
+]},
+{ id:"sample-french-animaux", subject:"french", title:"Les animaux et les couleurs", skills:["animal words","colour words","short sentences"], source:"Sample (typical 1st grade)",
+  items:[
+  {type:"choice", text:"Listen. Tap the animal.", say:"Listen, then tap the animal.", listen:{say:"le chat",lang:"fr-FR"},
+   options:[{pic:"🐶",say:"le chien",lang:"fr-FR"},{pic:"🐱",say:"le chat",lang:"fr-FR"},{pic:"🐟",say:"le poisson",lang:"fr-FR"},{pic:"🐦",say:"l'oiseau",lang:"fr-FR"}], answer:1,
+   hints:["Listen again, slowly.","Chat sounds like 'shah'. This animal says meow."], worked:"Le chien is the dog. Woof! Le chat is the cat. Meow!"},
+  {type:"choice", text:"Listen. Tap the colour.", say:"Listen, then tap the colour.", listen:{say:"rouge",lang:"fr-FR"},
+   options:[{color:"#2F6FD6",say:"bleu",lang:"fr-FR"},{color:"#E53935",say:"rouge",lang:"fr-FR"},{color:"#F7C531",say:"jaune",lang:"fr-FR"},{color:"#2EA357",say:"vert",lang:"fr-FR"}], answer:1,
+   hints:["Listen again, slowly.","Rouge is the colour of a strawberry."], worked:"Bleu is blue, like the sky. Rouge is red, like a strawberry."},
+  {type:"choice", text:"Which word is this?", say:"What is this animal in French?", pic:"🐶",
+   options:[{label:"le chien",say:"le chien",lang:"fr-FR"},{label:"le chat",say:"le chat",lang:"fr-FR"},{label:"l'oiseau",say:"l'oiseau",lang:"fr-FR"}], answer:0,
+   hints:["Tap each word to hear it. Which one did your homework use for dog?","Chien starts with 'sh' too, but ends with 'yan'. Le chat is the cat."], worked:"L'oiseau is the bird. Tweet tweet!"},
+  {type:"choice", text:"Listen. Which picture matches?", say:"Listen to the sentence. Which picture matches?", listen:{say:"Le poisson est jaune.",lang:"fr-FR"},
+   options:[{pic:"🐟",bg:"#2F6FD6"},{pic:"🐟",bg:"#F7C531"},{pic:"🐱",bg:"#F7C531"}], answer:1,
+   hints:["First listen for the animal. Then listen for the colour.","Poisson is the fish. Jaune is yellow, like the sun."], worked:"Le chat est bleu means the cat is blue."},
+  {type:"choice", text:"Le chien est ___", say:"The dog is... which colour?", pic:"🐶", picBg:"#2EA357",
+   options:[{label:"vert",say:"vert",lang:"fr-FR"},{label:"rouge",say:"rouge",lang:"fr-FR"},{label:"bleu",say:"bleu",lang:"fr-FR"}], answer:0,
+   hints:["Tap each word to hear it. What colour is behind the dog?","The dog is on green. Green is like grass."], worked:"Le chat est rouge means the cat is red. Rouge is red."},
+  {type:"build", text:"Spell the French word.", say:"Build the French word for cat.", pic:"🐱", word:"chat", tiles:["c","h","a","t","o","n"], lang:"fr-FR",
+   hints:["Chat starts with c and h together.","c, h, a, ... one more letter. It is silent!"], worked:"Chien is spelled c, h, i, e, n. Chat starts the same way."},
+  {type:"repeat", text:"Say it out loud!", say:"Listen, then say it out loud.", listen:{say:"L'oiseau est bleu.",lang:"fr-FR"}, pic:"🐦", picBg:"#2F6FD6", hints:[], worked:""},
+  {type:"choice", text:"Which one is NOT an animal?", say:"Which word is not an animal?",
+   options:[{label:"le chat",say:"le chat",lang:"fr-FR"},{label:"rouge",say:"rouge",lang:"fr-FR"},{label:"le poisson",say:"le poisson",lang:"fr-FR"}], answer:1,
+   hints:["Tap each word to hear it. Which one is a colour?","Le chat is a cat. Le poisson is a fish. What is left?"], worked:"Jaune is a colour, not an animal. Le chien is an animal."}
+]},
+{ id:"sample-english-short-a", subject:"english", title:"Short a words", skills:["blend sounds","spell CVC words","read a sentence","rhyme"], source:"Sample (typical 1st grade)",
+  items:[
+  {type:"choice", text:"Tap each sound. Blend them. Which picture?", say:"Tap each sound, then blend them together. Which picture is it?",
+   sounds:[{t:"c",say:"kuh"},{t:"a",say:"aah"},{t:"t",say:"tuh"}],
+   options:[{pic:"🎩",label:"",say:"hat"},{pic:"🐱",say:"cat"},{pic:"🗺️",say:"map"}], answer:1,
+   hints:["Say the sounds faster and faster: c... a... t.","c-a-t. It says meow!"], worked:"Watch me: h... a... t. hat! Like a top hat."},
+  {type:"choice", text:"Tap each sound. Blend them. Which picture?", say:"Tap each sound and blend them.",
+   sounds:[{t:"m",say:"mmm"},{t:"a",say:"aah"},{t:"p",say:"puh"}],
+   options:[{pic:"🐱",say:"cat"},{pic:"🎩",say:"hat"},{pic:"🗺️",say:"map"}], answer:2,
+   hints:["What sound does it start with? mmm...","m-a-p. You use it to find your way."], worked:"Watch me: c... a... t. cat!"},
+  {type:"build", text:"Spell the word.", say:"Spell the word hat. Tap the letters.", pic:"🎩", word:"hat", tiles:["h","a","t","m","s"],
+   hints:["Say hat slowly. What sound comes first?","h... a... The last sound is t."], worked:"Watch me spell cat: c, a, t."},
+  {type:"build", text:"Spell the word.", say:"Spell the word bat.", pic:"🦇", word:"bat", tiles:["b","a","t","d","p"],
+   hints:["Say bat slowly. b... a...","b and d look alike! b has its round belly on the right."], worked:"Watch me spell sat: s, a, t."},
+  {type:"choice", text:"Read it. Where did the cat sit?", say:"Read the sentence. Where did the cat sit?", sentence:"The cat sat on a mat.",
+   options:[{label:"on a hat",say:"on a hat"},{label:"on a mat",say:"on a mat"},{label:"in a van",say:"in a van"}], answer:1,
+   hints:["Find the word after 'on' in the sentence. Tap it if you need to hear it.","The last word is m-a-t."], worked:"Watch me: The dog sat on a rug. Where did the dog sit? On a rug."},
+  {type:"choice", text:"Which word rhymes with fan?", say:"Which word rhymes with fan?",
+   options:[{pic:"🚐",label:"van",say:"van"},{pic:"☕",label:"cup",say:"cup"},{pic:"🐶",label:"dog",say:"dog"}], answer:0,
+   hints:["Rhyming words have the same end sound. Fan ends with 'an'.","Say them: fan, van. fan, cup. Which pair sounds alike at the end?"], worked:"Cat and hat rhyme because they both end in 'at'."},
+  {type:"build", text:"Spell the word.", say:"Spell the word sad.", pic:"😢", word:"sad", tiles:["s","a","d","b","m"],
+   hints:["Say sad slowly. s... a...","The last sound is d. d has its belly on the left."], worked:"Watch me spell mad: m, a, d."},
+  {type:"choice", text:"Tap the word: the", say:"Tap the word, the.", listen:{say:"the",lang:"en-US"},
+   options:[{label:"then"},{label:"he"},{label:"the"},{label:"they"}], answer:2,
+   hints:["It's a short word with three letters.","It starts with t-h and ends with e."], worked:"'The' is a word we see all the time: the cat, the hat."}
+]}
+];
+
+/* ---------------- storage (per-iPad, best effort) ---------------- */
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem("finn."+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem("finn."+k, JSON.stringify(v)); }catch(e){} }
+};
+function allLessons(){ return SAMPLE_LESSONS.concat(store.get("lessons", [])); }
+
+/* ---------------- speech: the most natural voice available ----------------
+   1. Claude's own voice (tts capability) where the viewer offers it.
+   2. Otherwise the device's best voice: Premium > Enhanced > known natural voices,
+      never the novelty / old robot voices iOS lists first (Albert, Fred, Zarvox...). */
+let voices = [];
+function loadVoices(){ try{ voices = speechSynthesis.getVoices() || []; }catch(e){} }
+try{ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }catch(e){}
+const ROBOT = /\b(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Ralph|Kathy|Grandma|Grandpa|Rocko|Shelley|Sandy|Flo|Eddy|Reed|Hysterical|Deranged|Pipe Organ|eloquence)\b/i;
+const NICE = { en:/\b(Ava|Zoe|Samantha|Allison|Susan|Evan|Nathan|Joelle|Noelle|Tom|Serena|Karen|Moira|Tessa|Daniel|Aria|Jenny|Guy|Libby|Sonia)\b/i,
+               fr:/\b(Thomas|Am[ée]lie|Audrey|Aur[ée]lie|Marie|Denise|Henri|Eloise|Sylvie|Antoine|Vivienne|Remy)\b/i };
+function voiceScore(v, lang){
+  const name = (v.name||"")+" "+(v.voiceURI||"");
+  let s = 0;
+  if(v.lang && v.lang.replace("_","-")===lang) s += 20; else if(v.lang && v.lang.slice(0,2)===lang.slice(0,2)) s += 10; else return -999;
+  if(ROBOT.test(name)) return -500;
+  if(/premium/i.test(name)) s += 60;
+  else if(/enhanced|neural|natural/i.test(name)) s += 45;
+  if(/Google/i.test(name)) s += 15;
+  if(NICE[lang.slice(0,2)] && NICE[lang.slice(0,2)].test(name)) s += 15;
+  if(v.localService) s += 2;
+  return s;
+}
+function rankedVoices(lang){ return voices.map(v=>({v, s:voiceScore(v,lang)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s); }
+function pickVoice(lang){
+  const key = lang.slice(0,2), pref = store.get("voice."+key, "auto");
+  if(pref!=="auto" && pref!=="claude"){ const v = voices.find(v=>v.voiceURI===pref); if(v) return v; }
+  const r = rankedVoices(lang); return r.length ? r[0].v : null;
+}
+let ttsPromise = null, tts = null;
+function getTTS(){ if(!ttsPromise) ttsPromise = (window.claude && claude.use) ? claude.use("tts").then(t=>(tts=t)).catch(()=>null) : Promise.resolve(null); return ttsPromise; }
+getTTS();
+// make written text sound right out loud
+function forEar(text){
+  return String(text).replace(/\s*_\s*/g," something ").replace(/−/g," minus ").replace(/\s\+\s/g," plus ").replace(/\s=\s/g," equals ").replace(/\.\.\./g,", ").replace(/\s+/g," ").trim();
+}
+function speak(text, lang="en-US", rate=1){
+  if(!text) return;
+  const key = lang.slice(0,2), pref = store.get("voice."+key, "auto");
+  const said = forEar(text);
+  if(tts && (pref==="auto" || pref==="claude")){
+    try{ speechSynthesis.cancel(); }catch(e){}
+    tts.speak(said, {language: key==="fr" ? "fr" : "en", rate: Math.max(0.7, Math.min(1.2, rate*0.97)), voice: key==="fr" ? "airy" : "buttery"}).catch(()=>{});
+    return;
+  }
+  try{
+    if(tts) tts.stop();
+  }catch(e){}
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(said);
+    const v = pickVoice(lang);
+    u.lang = v ? v.lang : lang;
+    if(v) u.voice = v;
+    // iOS default rate is quick; a touch slower and a little brighter sounds friendlier to a 6-year-old
+    u.rate = Math.max(0.6, Math.min(1.1, rate * 0.9));
+    u.pitch = key==="fr" ? 1.0 : 1.08;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function bestIsBasic(lang){ const r = rankedVoices(lang); return !r.length || r[0].s < 60; }
+
+/* ---------------- safe math check: only digits, + and - ---------------- */
+function evalExpr(expr){
+  if(!/^\s*\d+(\s*[+\-−]\s*\d+)*\s*$/.test(expr)) return null;
+  const parts = expr.replace(/−/g,"-").match(/[+\-]?\s*\d+/g);
+  return parts.reduce((s,p)=>s+parseInt(p.replace(/\s/g,""),10),0);
+}
+
+/* ---------------- AI helper (hint-only tutor) ---------------- */
+let samplePromise = null;
+function getSample(){ if(!samplePromise) samplePromise = (window.claude && claude.use) ? claude.use("sample").catch(()=>null) : Promise.resolve(null); return samplePromise; }
+
+/* ---------------- tiny DOM helper ---------------- */
+function h(tag, attrs={}, ...kids){
+  const el = document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs||{})){
+    if(k==="class") el.className=v; else if(k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if(k==="style") el.style.cssText=v; else if(v!==false && v!=null) el.setAttribute(k, v===true?"":v);
+  }
+  for(const c of kids.flat()){ if(c==null||c===false) continue; el.append(c.nodeType?c:document.createTextNode(String(c))); }
+  return el;
+}
+const app = document.getElementById("app");
+const PIP = () => { const s = document.createElementNS("http://www.w3.org/2000/svg","svg"); s.setAttribute("viewBox","0 0 72 72"); s.setAttribute("class","pip"); s.setAttribute("aria-hidden","true");
+  s.innerHTML = '<circle cx="36" cy="38" r="30" fill="#FFC83D"/><circle cx="26" cy="34" r="9" fill="#fff"/><circle cx="46" cy="34" r="9" fill="#fff"/><circle cx="27" cy="35" r="4.5" fill="#1D2B44"/><circle cx="47" cy="35" r="4.5" fill="#1D2B44"/><path d="M30 48 q6 6 12 0" stroke="#1D2B44" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M20 12 l6 12 M52 12 l-6 12" stroke="#F08A24" stroke-width="5" stroke-linecap="round"/>'; return s; };
+
+/* ================= HOME ================= */
+const SUBJ = {math:{name:"Math",what:"Numbers and adding",big:"➕"}, french:{name:"Français",what:"French words",big:"🇫🇷"}, english:{name:"English",what:"Reading and spelling",big:"🔤"}};
+function home(){
+  app.replaceChildren();
+  const ls = allLessons();
+  app.append(
+    h("div",{class:"hello"}, PIP(), h("div",{}, h("h1",{},"Hi Finn!"), h("div",{class:"muted"},"Pick one to practise. Tap 🔊 any time to hear it."))),
+    timeToStop() ? h("div",{class:"donebanner"}, "You've done lots of practice today. That's a great place to stop! Your brain is growing while you play.") : "",
+    h("div",{class:"subjects"}, ls.map(l => h("button",{class:"subj "+l.subject, onclick:()=>{ speak(SUBJ[l.subject].name+". "+l.title, l.subject==="french"?"fr-FR":"en-US"); startLesson(l); }},
+        h("span",{class:"big"},SUBJ[l.subject].big),
+        h("span",{class:"tag"},SUBJ[l.subject].name),
+        h("span",{style:"font-size:1.2rem;font-weight:700"},l.title),
+        h("span",{class:"badge"}, l.source && l.source.startsWith("Sample") ? "Practice sample" : "From homework")))),
+    h("div",{class:"homefoot"}, h("button",{class:"linkbtn book-btn",onclick:stickerBook}, "📒 My stickers ("+store.get("stickers",[]).length+")"), parentGateButton())
+  );
+}
+
+/* ================= LESSON ENGINE ================= */
+let L, queue, qi, cur, log;
+function startLesson(lesson){
+  L = lesson; log = []; L._t0 = Date.now(); touchSession();
+  queue = lesson.items.map((it,i)=>({it, i, retry:false}));
+  // spaced review: bring back items that needed help last time, at the start
+  const prog = store.get("prog", {})[lesson.id] || {};
+  const again = Object.entries(prog).filter(([i,p])=>p.needHelp && Date.now()-p.t > 6*3600e3).slice(0,2).map(([i])=>+i);
+  again.forEach(i=>{ queue.unshift({it:lesson.items[i], i, retry:true, review:true}); });
+  qi = 0; showItem();
+}
+function lang(){ return L.subject==="french" ? "fr-FR" : "en-US"; }
+
+function showItem(){
+  if(qi >= queue.length) return finish();
+  const q = queue[qi]; const it = q.it;
+  cur = {q, it, tries:0, hints:0, visShown: it.showVisual!==false && !!it.visual, done:false, value:"", wrong:new Set(), aiTurns:[]};
+  app.replaceChildren();
+  const dots = h("div",{class:"dots","aria-label":`Question ${qi+1} of ${queue.length}`}, queue.map((_,k)=>h("span",{class:"dot"+(k<qi?" done":k===qi?" now":"")})));
+  app.append(h("div",{class:"top"},
+    h("button",{class:"iconbtn","aria-label":"Home",onclick:()=>{ try{speechSynthesis.cancel()}catch(e){} home(); }},"🏠"),
+    dots,
+    h("button",{class:"iconbtn","aria-label":"Hear it again",onclick:()=>sayPrompt(true)},"🔊")));
+  const stage = h("div",{class:"stage pop"});
+  cur.stage = stage;
+  if(q.review) stage.append(h("span",{class:"badge"},"Remember this one?"));
+  else if(q.retry) stage.append(h("span",{class:"badge"},"Let's try this one again"));
+  renderItem(stage, it);
+  app.append(stage, tutorBar());
+  const intro = q.review ? "Ooh, remember this one? Let's see. " : q.retry ? "Okay, let's try this one again. I bet you've got it now. " : "";
+  setTutor(intro + (it.say||it.text), {speak:false});
+  setTimeout(()=>sayPrompt(false, intro), 250);
+}
+function sayPrompt(slow, intro=""){
+  const it = cur.it;
+  speak(intro + (it.say||it.text), "en-US");
+  if(it.listen){ setTimeout(()=>speak(it.listen.say, it.listen.lang||lang(), slow?0.7:0.9), 1400 + (intro+(it.say||"")).length*55); }
+}
+
+/* ---------- renderers ---------- */
+function renderItem(stage, it){
+  if(it.type==="number") return renderNumber(stage,it);
+  if(it.type==="choice") return renderChoice(stage,it);
+  if(it.type==="build") return renderBuild(stage,it);
+  if(it.type==="repeat") return renderRepeat(stage,it);
+}
+function visual(it){
+  const vs = (Array.isArray(it.visual) ? it.visual : [it.visual]).filter(Boolean);
+  if(!vs.length) return null;
+  const box = h("div",{class:"vis"});
+  vs.forEach(v=>{ const el = oneVisual(v); if(el) box.append(el); });
+  return box;
+}
+const SVGNS = "http://www.w3.org/2000/svg";
+function sv(tag, attrs, text){ const e=document.createElementNS(SVGNS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(text!=null) e.textContent=text; return e; }
+function oneVisual(v){
+  if(v.kind==="frames" || v.kind==="take"){
+    const wrap = h("div",{class:"vis","aria-label":"ten-frame with counters"});
+    let marks = [];
+    if(v.kind==="frames"){ for(let k=0;k<v.a;k++) marks.push("a"); for(let k=0;k<v.b;k++) marks.push("b"); }
+    if(v.kind==="take"){ for(let k=0;k<v.n;k++) marks.push(k>=v.n-v.take?"x":"a"); }
+    const frames = Math.max(1, Math.ceil(marks.length/10));
+    for(let f=0; f<frames; f++){
+      const fr = h("div",{class:"frame"});
+      for(let c=0;c<10;c++){ const m = marks[f*10+c]; fr.append(h("div",{class:"cell"}, m ? h("i",{class:m}) : null)); }
+      wrap.append(fr);
+    }
+    return wrap;
+  }
+  if(v.kind==="bond"){
+    // Singapore number bond: whole on top, two parts below
+    const s = sv("svg",{viewBox:"0 0 220 170",class:"bond",role:"img","aria-label":`number bond: whole ${v.whole}, parts ${v.a} and ${v.b}`});
+    [[110,42,52,128],[110,42,168,128]].forEach(([x1,y1,x2,y2])=>s.append(sv("line",{x1,y1,x2,y2,class:"bl"})));
+    [[110,42,34,v.whole,"whole"],[52,128,30,v.a,"part"],[168,128,30,v.b,"part"]].forEach(([cx,cy,r,val,kind])=>{
+      s.append(sv("circle",{cx,cy,r,class:"bc "+kind}));
+      s.append(sv("text",{x:cx,y:cy+11,class:"bt"+(val==="?"?" q":"")},String(val)));
+    });
+    return s;
+  }
+  if(v.kind==="bar"){
+    // Singapore part-whole bar model
+    const p = v.parts.slice(); const known = p.filter(x=>x!=="?").reduce((a,b)=>a+b,0);
+    const whole = v.whole==="?" ? known : v.whole;
+    const vals = p.map(x=>x==="?" ? Math.max(1, whole-known) : x);
+    const W=300, x0=10; let x=x0;
+    const s = sv("svg",{viewBox:"0 0 320 120",class:"barm",role:"img","aria-label":`bar model: parts ${p.join(" and ")}, whole ${v.whole}`});
+    s.append(sv("path",{d:`M${x0} 34 v-10 h${W} v10`,class:"bl"}));
+    s.append(sv("text",{x:x0+W/2,y:18,class:"bt sm"+(v.whole==="?"?" q":"")},String(v.whole)));
+    vals.forEach((val,k)=>{ const w=W*val/whole;
+      s.append(sv("rect",{x,y:46,width:w,height:52,rx:6,class:"br "+(k?"b":"a")}));
+      s.append(sv("text",{x:x+w/2,y:82,class:"bt sm"+(p[k]==="?"?" q":"")},String(p[k]))); x+=w; });
+    return s;
+  }
+  return null;
+}
+function visSlot(stage, it){
+  if(!it.visual) return;
+  const slot = h("div",{});
+  cur.visSlot = slot;
+  stage.append(slot);
+  drawVis();
+}
+function drawVis(){
+  if(!cur.visSlot) return;
+  cur.visSlot.replaceChildren(cur.visShown ? visual(cur.it) : h("button",{class:"showvis",onclick:()=>{ cur.visShown=true; cur.hints=Math.max(cur.hints,1); drawVis(); }},"Show me a picture"));
+}
+function renderNumber(stage,it){
+  if(it.wordProblem){ stage.append(h("div",{class:"prompt"},it.text)); }
+  const box = h("span",{class:"answerbox"},"?");
+  cur.box = box;
+  const eqText = it.wordProblem ? null : it.text;
+  if(eqText && eqText.includes("_")){ const [a,b] = eqText.split("_"); stage.append(h("div",{class:"eq"}, a, box, b)); }
+  else if(eqText){ stage.append(h("div",{class:"eq"}, eqText.replace(/\s*$/,"")," = ", box)); }
+  else stage.append(h("div",{class:"eq"}, box));
+  visSlot(stage,it);
+  const pad = h("div",{class:"pad"});
+  const upd = ()=>{ box.textContent = cur.value || "?"; go.disabled = !cur.value; };
+  for(const d of [1,2,3,4,5,6,7,8,9,0]) pad.append(h("button",{class:"key",onclick:()=>{ if(cur.done) return; if(cur.value.length<2) cur.value+=d; upd(); }}, String(d)));
+  pad.append(h("button",{class:"key wide","aria-label":"Erase",onclick:()=>{ cur.value=cur.value.slice(0,-1); upd(); }},"⌫"));
+  const go = h("button",{class:"go",disabled:true,onclick:()=>{ if(cur.done) return; check(parseInt(cur.value,10)===answerOf(it)); }},"Check");
+  pad.append(h("div",{style:"grid-column:span 3;display:flex"}, go)); go.style.width="100%";
+  stage.append(pad);
+}
+function answerOf(it){
+  if(it.type==="number") return evalExpr(it.expr);
+  if(it.type==="choice") return it.answer;
+  if(it.type==="build") return it.word;
+}
+function renderChoice(stage,it){
+  stage.append(h("div",{class:"prompt"}, it.text, it.listen ? h("button",{class:"iconbtn listen","aria-label":"Listen",style:"display:inline-grid;vertical-align:middle;width:56px;height:56px",onclick:()=>speak(it.listen.say, it.listen.lang||lang(), cur.hints?0.7:0.9)},"🔊") : null));
+  if(it.pic) stage.append(it.picBg ? h("div",{class:"opt",style:"pointer-events:none;border:none;background:none;min-height:0"}, h("div",{class:"picbg",style:`background:${it.picBg};width:150px;height:130px;font-size:5rem`}, it.pic)) : h("div",{class:"bigpic"},it.pic));
+  if(it.sentence) stage.append(h("div",{class:"sentence"}, it.sentence.split(" ").map(w=>h("button",{class:"word",onclick:()=>speak(w.replace(/[.,!?]/g,""),"en-US",0.8)},w))));
+  if(it.sounds){ stage.append(h("div",{class:"sounds"}, it.sounds.map(s=>{ const b=h("button",{class:"snd",onclick:()=>{ b.classList.add("lit"); speak(s.say,"en-US",0.8); }},s.t); return b; }))); }
+  visSlot(stage,it);
+  const grid = h("div",{class:"choices"});
+  cur.optEls = it.options.map((o,k)=>{
+    const kids = [];
+    if(o.color) kids.push(h("span",{class:"swatch",style:`background:${o.color}`}));
+    if(o.bg) kids.push(h("span",{class:"picbg",style:`background:${o.bg}`},o.pic));
+    else if(o.pic) kids.push(h("span",{class:"pic"},o.pic));
+    if(o.label) kids.push(h("span",{},o.label));
+    const b = h("button",{class:"opt","aria-label":o.label||o.say||("choice "+(k+1)),onclick:()=>{
+      if(cur.done) return;
+      if(o.say && (it.type==="choice") && (o.label && L.subject!=="math")) { /* reading aid: hearing a word is allowed but costs a tap */ }
+      choose(k);
+    }}, kids);
+    // long-press / second button to hear word without choosing
+    if(o.say && o.label){ const ear = h("span",{role:"button","aria-label":"Hear "+o.label,style:"font-size:1.4rem",onclick:(e)=>{ e.stopPropagation(); speak(o.say,o.lang||"en-US",0.85); }},"🔊"); b.append(ear); }
+    grid.append(b); return b;
+  });
+  stage.append(grid);
+  function choose(k){
+    const o = it.options[k];
+    if(o.say && !o.label) speak(o.say, o.lang||"en-US", 0.9);
+    if(k===it.answer){ cur.optEls[k].classList.add("right"); check(true); }
+    else { cur.wrong.add(k); cur.optEls[k].classList.add("out"); check(false); }
+  }
+}
+function renderBuild(stage,it){
+  stage.append(h("div",{class:"prompt"},it.text));
+  stage.append(h("button",{class:"bigpic",style:"background:none;border:none",onclick:()=>speak(it.word, it.lang||"en-US",0.8),"aria-label":"Hear the word"}, it.pic));
+  const slots = h("div",{class:"slots"}); const tiles = h("div",{class:"tiles"});
+  cur.filled = [];
+  const n = it.word.length;
+  const draw = ()=>{
+    slots.replaceChildren(...Array.from({length:n},(_,k)=>{ const f = cur.filled[k];
+      return h("button",{class:"slot"+(f?" filled":""),"aria-label":f?("remove "+f.ch):"empty",onclick:()=>{ if(!f||cur.done) return; cur.filled.splice(k,1); f.el.classList.remove("used"); draw(); }}, f?f.ch:""); }));
+  };
+  const order = shuffle(it.tiles.map((ch,k)=>({ch,k})));
+  order.forEach(t=>{ const el = h("button",{class:"tile",onclick:()=>{
+      if(cur.done || el.classList.contains("used") || cur.filled.length>=n) return;
+      el.classList.add("used"); cur.filled.push({ch:t.ch, el}); speak(t.ch, it.lang||"en-US", 0.8); draw();
+      if(cur.filled.length===n){ const w = cur.filled.map(f=>f.ch).join("");
+        if(w===it.word){ check(true); } else { setTimeout(()=>{ cur.filled.forEach(f=>f.el.classList.remove("used")); cur.filled=[]; draw(); check(false); }, 700); } }
+    }}, t.ch); tiles.append(el); });
+  draw();
+  stage.append(slots, tiles);
+}
+function renderRepeat(stage,it){
+  stage.append(h("div",{class:"prompt"},it.text));
+  if(it.pic) stage.append(h("div",{class:"picbg",style:`background:${it.picBg||"transparent"};width:150px;height:130px;border-radius:24px;display:grid;place-items:center;font-size:5rem`}, it.pic));
+  stage.append(h("div",{class:"sentence"}, it.listen.say));
+  stage.append(h("div",{class:"tbtns",style:"justify-content:center"},
+    h("button",{class:"go",style:"background:var(--bg);color:var(--ink);border:3px solid var(--line)",onclick:()=>speak(it.listen.say,it.listen.lang||lang(),0.8)},"🔊 Listen"),
+    h("button",{class:"go",onclick:()=>{ cur.done=true; record(true); earnSticker("for saying French out loud"); setTutor("Très bien! I love hearing you say it out loud. That really helps you remember. Here's a sticker!",{mood:"ok"}); showNext(); }},"I said it!")));
+}
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* ---------- checking + the hint ladder ---------- */
+const PRAISE_SOLO = ["Yes! You figured that out all by yourself.","Ooh, nice! You really thought about that one.","You got it, Finn! Nice careful work.","That's right! I could tell you were thinking hard."];
+const PRAISE_HELP = ["You did it! You kept going, and you got it.","Yes! See? Using the hint really helped.","There you go! Trying again is how your brain gets stronger.","You got it, Finn! That was a tricky one, and you didn't give up."];
+const NOT_YET = ["Hmm, not quite. That's okay!","Ooh, not yet. Let's think about it together.","Almost! Let's take another look.","Not quite, but that's how we learn."];
+const pick = a => a[Math.floor(Math.random()*a.length)];
+
+function check(ok){
+  const it = cur.it;
+  if(ok){
+    cur.done = true;
+    if(cur.box) cur.box.style.color = "var(--ok)";
+    record(true);
+    let line = (cur.hints||cur.tries) ? pick(PRAISE_HELP) : pick(PRAISE_SOLO);
+    if((cur.hints||cur.tries) && !cur.stickered){ cur.stickered = true; earnSticker("for not giving up"); line += " And you earned a sticker for not giving up!"; }
+    else if(cur.q.review && !cur.stickered){ cur.stickered = true; earnSticker("for remembering an old one"); line += " You remembered! That's a sticker for you."; }
+    if(it.explain && !cur.q.retry && Math.random()<0.75){
+      setTutor(line+" "+it.explain.q, {mood:"ok", buttons: it.explain.options.map(o=>[o, ()=>{ setTutor(explainReply(o), {mood:"ok"}); showNext(); }])});
+    } else { setTutor(line, {mood:"ok"}); showNext(); }
+    return;
+  }
+  cur.tries++;
+  if(cur.value!==undefined && it.type==="number"){ cur.value=""; if(cur.box){ cur.box.textContent="?"; } }
+  climb(true);
+}
+function explainReply(o){
+  if(/not sure/i.test(o)) return "That's okay! Next time, try telling yourself why. It helps you remember.";
+  if(/just knew/i.test(o)) return "Ooh, you remembered it! That makes the next one easier.";
+  return "Ooh, good thinking! That's a great way to do it. You can use it again next time.";
+}
+function climb(fromWrong){
+  const it = cur.it, H = it.hints||[];
+  const lvl = fromWrong ? cur.tries : cur.hints+1;
+  cur.hints = Math.max(cur.hints, Math.min(lvl,3));
+  const pre = fromWrong ? pick(NOT_YET)+" " : "";
+  if(lvl<=1 && H[0]){ setTutor(pre+H[0], {mood:fromWrong?"oops":""}); if(it.listen) setTimeout(()=>speak(it.listen.say,it.listen.lang||lang(),0.7),2600); return; }
+  if(lvl===2 && H[1]){ cur.visShown = true; drawVis(); setTutor(pre+H[1], {mood:fromWrong?"oops":""}); return; }
+  if(lvl===3 && it.worked){ cur.visShown = true; drawVis(); setTutor(it.worked, {mood:""}); return; }
+  // after the worked example, show the answer kindly and schedule a retry later
+  if(fromWrong && lvl>=4){
+    cur.done = true; record(false);
+    const ans = it.type==="number" ? String(answerOf(it)) : it.type==="build" ? it.word : (it.options[it.answer].label || it.options[it.answer].say || "this one");
+    if(it.type==="choice") cur.optEls[it.answer].classList.add("right");
+    if(cur.box){ cur.box.textContent = ans; }
+    setTutor(`It's ${ans}. That one's tricky! Don't worry, we'll come back to it in a little bit.`, {mood:""});
+    if(!cur.q.retry) queue.push({it, i:cur.q.i, retry:true});
+    showNext(); return;
+  }
+  setTutor(pre+"Give it another try. I know you can do this.", {mood:fromWrong?"oops":""});
+}
+function record(ok){
+  log.push({text: cur.it.text, ok, hints: cur.hints, tries: cur.tries, retry: cur.q.retry});
+  const all = store.get("prog", {}); const p = all[L.id] = all[L.id] || {};
+  const needHelp = !ok || cur.hints>=2 || cur.tries>=2;
+  p[cur.q.i] = {needHelp: cur.q.retry && ok && cur.hints<2 ? false : needHelp, t: Date.now()};
+  store.set("prog", all);
+  if(!ok || cur.hints>=2){ if(!cur.q.retry && ok) queue.push({it:cur.it, i:cur.q.i, retry:true}); }
+}
+function showNext(){
+  touchSession();
+  cur.stage.append(h("button",{class:"go pop",onclick:()=>{ qi++; if(qi < queue.length && timeToStop()) return finish(true); showItem(); }},"Next →"));
+}
+
+/* ---------- tutor bubble ---------- */
+function tutorBar(){
+  const say = h("div",{class:"say",role:"status","aria-live":"polite"});
+  const extra = h("div",{class:"tbtns"});
+  const base = h("div",{class:"tbtns"},
+    h("button",{class:"tbtn",onclick:()=>{ if(!cur.done) climb(false); }},"💡 Hint"),
+    h("button",{class:"tbtn",onclick:()=>speak(say.textContent,"en-US")},"🔊 Say it again"));
+  const talkBtn = h("button",{class:"tbtn ask",onclick:()=>openTalk()},"🎤 Talk to Pip");
+  const askBtn = h("button",{class:"tbtn",hidden:true,onclick:()=>openAsk()},"🙋 I'm stuck");
+  base.append(talkBtn, askBtn);
+  getSample().then(s=>{ askBtn.hidden = !s; });
+  const bubble = h("div",{class:"bubble"}, say, extra, base);
+  cur.t = {say, extra, bubble, base};
+  return h("div",{class:"tutor"}, PIP(), bubble);
+}
+function setTutor(text, {mood="", speak:sp=true, buttons=null}={}){
+  const t = cur.t; if(!t) return;
+  t.say.textContent = text;
+  t.bubble.className = "bubble" + (mood ? " "+mood : "");
+  t.extra.replaceChildren(...(buttons||[]).map(([label,fn])=>h("button",{class:"tbtn",onclick:fn},label)));
+  if(sp) speak(text, "en-US");
+}
+function openAsk(){
+  setTutor("What do you need?", {buttons:[
+    ["I don't get it", ()=>askPip("The child says: I don't get it.")],
+    ["Why?", ()=>askPip("The child asks: Why? Help them understand why, without giving the answer.")],
+    ["Say it another way", ()=>askPip("The child asks you to explain the question another way.")]
+  ]});
+}
+async function askPip(ask){
+  const s = await getSample(); if(!s) return;
+  const it = cur.it, ans = answerOf(it);
+  const ansText = it.type==="choice" ? (it.options[ans].label || it.options[ans].say || "") : String(ans);
+  setTutor("Pip is thinking…", {speak:false}); cur.t.say.classList.add("thinking");
+  const prompt = `You are Pip, a warm tutor for Finn, a 6-year-old first grader. You speak out loud to him, so write for the ear. Sound like a kind, playful grown-up friend sitting next to him: use contractions, little words like "ooh", "hmm" and "okay", and sometimes his name. Never sound like a robot or a teacher reading a script.
+${L.subject==="math" ? "His school uses Singapore Math. Use its words: number bond, part, whole, make 10, count on, bar model. Steer him to make a 10 or think part-whole, not to count by ones." : ""}
+RULES (follow every one):
+- NEVER say, spell, or hint the final answer itself. The answer is "${ansText}". Do not write it, its digits, or its letters in order.
+- At most 2 short sentences, each under 12 words. Simple words a 6-year-old knows.
+- Give ONE small next step or ask ONE question that helps him think. Use concrete things (fingers, dots, the ten-frame, sounds of letters).
+- Praise effort or strategy, never "smart". No emoji.
+- If the question is in French, you may say French words that are NOT the answer.
+SUBJECT: ${L.subject}. QUESTION ON SCREEN: ${it.text}${it.listen? " (audio: "+it.listen.say+")":""}${it.sentence? " Sentence: "+it.sentence:""}.
+${it.options? "Choices: "+it.options.map(o=>o.label||o.say||o.pic).join(", ")+".":""}
+Tutor's own hint ideas: ${(it.hints||[]).join(" | ")}
+He has tried ${cur.tries} time(s) and used ${cur.hints} hint(s).
+${ask}
+Reply with only what Pip says.`;
+  try{
+    const r = await s(prompt, {modelTier:"quick", cache:false});
+    let text = (r.text||"").trim();
+    if(leaks(text, ansText, it)) text = (it.hints||[])[Math.min(cur.hints,1)] || "Let's look at it together. What do you notice first?";
+    cur.t.say.classList.remove("thinking");
+    setTutor(text); cur.aiTurns.push("Pip said: \""+text+"\"");
+  }catch(e){
+    cur.t.say.classList.remove("thinking");
+    setTutor((it.hints||[])[0] || "Let's try the hint button together.");
+  }
+}
+const NUMWORDS = ["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"];
+function leaks(text, ans, it){
+  const t = text.toLowerCase();
+  if(it.type==="number" || /^\d+$/.test(ans)){ const n=+ans; return new RegExp("(^|[^0-9])"+n+"([^0-9]|$)").test(t) || (NUMWORDS[n] && new RegExp("\\b"+NUMWORDS[n]+"\\b").test(t)); }
+  if(it.type==="build") return t.includes(it.word.toLowerCase()) || t.includes(it.word.split("").join(", "));
+  if(it.type==="choice" && ans && ans.length>1) return t.includes(ans.toLowerCase());
+  return false;
+}
+
+/* ================= SESSION LENGTH, STICKERS, TALKING ================= */
+// Short, regular sessions: a gentle stopping point after about 12 minutes (grown-ups can change it).
+function sessionLimitMin(){ return store.get("sessionLimit", 12); }
+function session(){ let s = store.get("session", null); const now = Date.now(); if(!s || now - s.last > 45*60e3) s = {start:now, last:now}; return s; }
+function touchSession(){ const s = session(); s.last = Date.now(); store.set("session", s); return s; }
+function sessionMinutes(){ const s = store.get("session", null); if(!s || Date.now()-s.last > 45*60e3) return 0; return (s.last - s.start)/60e3; }
+function timeToStop(){ const lim = sessionLimitMin(); return lim > 0 && sessionMinutes() >= lim; }
+
+// Stickers reward effort and persistence, never speed.
+const STICKERS = ["🦊","🐢","🦉","🐙","🦄","🐝","🦖","🐬","🦋","🐧","🦁","🐸","🚀","🌈","🍉","🎈","🐞","🦒","🐳","🌻","🐼","🦜","🐨","🦔","🐿️","🦩","🐌","🌵","🍄","🪐"];
+function earnSticker(reason){
+  const all = store.get("stickers", []);
+  const s = STICKERS[all.length % STICKERS.length];
+  all.push({s, reason, t:Date.now()}); store.set("stickers", all);
+  if(cur && cur.stage && cur.stage.isConnected){
+    cur.stage.append(h("div",{class:"sticker pop",role:"status"}, h("span",{class:"stk"},s), h("span",{},"New sticker! "+reason[0].toUpperCase()+reason.slice(1)+".")));
+  }
+  return s;
+}
+function stickerBook(){
+  app.replaceChildren();
+  const all = store.get("stickers", []);
+  const slots = Math.max(24, Math.ceil((all.length+1)/12)*12);
+  speak(all.length ? `You have ${all.length} sticker${all.length===1?"":"s"}! You earn them by trying hard and not giving up.` : "Your sticker book is empty. You earn stickers by trying hard and not giving up!");
+  app.append(
+    h("div",{class:"top"}, h("button",{class:"iconbtn","aria-label":"Home",onclick:home},"🏠"), h("h1",{style:"font-size:1.8rem"},"My sticker book")),
+    h("div",{class:"stage"},
+      h("div",{class:"muted",style:"font-size:1.05rem"},"Tap a sticker to hear how you earned it."),
+      h("div",{class:"book"}, Array.from({length:slots},(_,k)=>{ const st = all[k];
+        return st ? h("button",{class:"bslot got","aria-label":st.reason,onclick:()=>speak("You got this one "+st.reason+".")}, st.s) : h("div",{class:"bslot"}); }))));
+}
+
+// Talk to Pip: typed, or spoken with the iPad keyboard's microphone, or in-page dictation where offered.
+let dict = null, dictReady = (window.claude && claude.use) ? claude.use("dictation").then(d=>{ dict = d; if(d){ d.onFinal(({text})=>{ const i=document.getElementById("talkbox"); if(i){ i.value = (i.value+" "+text).trim(); } }); d.onPartial(({text})=>{ const p=document.getElementById("talkpartial"); if(p) p.textContent = text; }); d.onState(({state})=>{ const b=document.getElementById("micbtn"); if(b){ b.classList.toggle("live", state==="listening"); b.textContent = state==="listening" ? "⏹ Stop" : "🎤 Talk"; } if(state==="idle"){ const p=document.getElementById("talkpartial"); if(p) p.textContent=""; } }); } return d; }).catch(()=>null) : Promise.resolve(null);
+const NUMW = {zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20};
+function spokenNumber(text){
+  const t = text.toLowerCase().replace(/[^a-z0-9 ]/g," ");
+  const found = [...(t.match(/\b\d{1,2}\b/g)||[]).map(Number), ...t.split(/\s+/).filter(w=>w in NUMW).map(w=>NUMW[w])];
+  return found.length===1 ? found[0] : null;
+}
+function spokenChoice(text, it){
+  const t = text.toLowerCase();
+  const hits = it.options.map((o,k)=>({k, w:(o.label||o.say||"").toLowerCase()})).filter(x=>x.w && x.w.length>1 && t.includes(x.w));
+  return hits.length===1 ? hits[0].k : null;
+}
+function openTalk(){
+  if(cur.done){ setTutor("Tap Next when you're ready, and then we can talk about the next one."); return; }
+  const box = h("input",{id:"talkbox",class:"talkbox",type:"text",autocomplete:"off",autocapitalize:"off",enterkeyhint:"send",placeholder:"Tap here, then tap 🎤 on the keyboard and talk"});
+  const send = ()=>{ const v = box.value.trim(); if(!v) return; box.value=""; try{ dict && dict.stop(); }catch(e){} talk(v); };
+  box.addEventListener("keydown",e=>{ if(e.key==="Enter") send(); });
+  const mic = h("button",{id:"micbtn",class:"tbtn mic",hidden:!dict,onclick:()=>{ if(!dict) return; if(mic.classList.contains("live")){ dict.stop().catch(()=>{}); } else { dict.start().catch(()=>{ mic.hidden = true; }); } }},"🎤 Talk");
+  setTutor("I'm listening! Tell me your answer, or tell me what's tricky.");
+  cur.t.extra.replaceChildren(h("div",{class:"talkrow"}, box, mic, h("button",{class:"tbtn send",onclick:send},"Send")), h("div",{id:"talkpartial",class:"muted",style:"font-size:1rem;min-height:1.2em"}));
+  setTimeout(()=>{ try{ box.focus(); }catch(e){} }, 50);
+}
+async function talk(text){
+  const it = cur.it;
+  // A spoken answer counts as an answer.
+  if(it.type==="number"){ const n = spokenNumber(text); if(n!=null && text.split(/\s+/).length<=6){ cur.value = String(n); if(cur.box) cur.box.textContent = cur.value; return check(n===answerOf(it)); } }
+  if(it.type==="choice"){ const k = spokenChoice(text, it); if(k!=null){ if(cur.optEls && cur.optEls[k]) cur.optEls[k].click(); return; } }
+  const s = await getSample();
+  if(!s){ climb(false); return; }
+  cur.aiTurns.push("Finn said: \""+text.slice(0,300)+"\"");
+  await askPip("Here is what Finn said to you so far, in his own words:\n"+cur.aiTurns.slice(-6).join("\n")+"\nAnswer what he said. If he sounds frustrated, be extra kind and offer one tiny step. If he goes off topic, answer in one friendly line, then bring him back to the question.");
+}
+
+/* ================= WEEKLY NOTE ================= */
+function weekSummary(){
+  const hist = store.get("history", []);
+  const since = Date.now() - 7*864e5;
+  const week = hist.filter(r=>r.t >= since), before = hist.filter(r=>r.t < since);
+  const days = new Set(week.map(r=>new Date(r.t).toDateString())).size;
+  const minutes = Math.round(week.reduce((a,r)=>a+(r.minutes||0),0));
+  const subj = {}; week.forEach(r=>{ subj[r.subject] = (subj[r.subject]||0)+1; });
+  // "clicked": needed help earlier, then got it on the first try later
+  const trickyEver = new Map(); [...before, ...week].forEach(r=>(r.tricky||[]).forEach(x=>trickyEver.set(x, r.t)));
+  const clicked = new Set(), working = new Set();
+  week.forEach(r=>{ (r.firstTry||[]).forEach(x=>{ if(trickyEver.has(x) && trickyEver.get(x) < r.t) clicked.add(x); }); });
+  week.forEach(r=>(r.tricky||[]).forEach(x=>{ if(!clicked.has(x)) working.add(x); }));
+  const firstTry = week.reduce((a,r)=>a+(r.solo||0),0), total = week.reduce((a,r)=>a+(r.total||0),0);
+  const stickers = store.get("stickers",[]).filter(s=>s.t>=since).length;
+  const skills = {}; week.forEach(r=>{ const l = allLessons().find(x=>x.id===r.id); if(l) (l.skills||[]).forEach(k=>skills[k]=1); });
+  return {sessions:week.length, days, minutes, subj, clicked:[...clicked], working:[...working], firstTry, total, stickers, skills:Object.keys(skills)};
+}
+function weeklyPanel(){
+  const w = weekSummary();
+  const out = h("div",{class:"note",id:"weeknote"});
+  const status = h("div",{class:"status",role:"status"});
+  const names = {math:"Math",french:"French",english:"English"};
+  if(!w.sessions){ out.append(h("p",{class:"muted"},"No practice in the last 7 days yet. The note fills in as Finn practises.")); }
+  else {
+    out.append(
+      h("p",{},`${w.sessions} lesson${w.sessions===1?"":"s"} on ${w.days} day${w.days===1?"":"s"}, about ${w.minutes} minutes in all (${Object.entries(w.subj).map(([k,v])=>names[k]+" "+v).join(", ")}). ${w.firstTry} of ${w.total} questions right on the first try. ${w.stickers} sticker${w.stickers===1?"":"s"} earned for sticking with hard ones.`),
+      h("p",{},h("b",{},"What clicked: "), w.clicked.length ? w.clicked.slice(0,6).join(" · ") : "nothing new to flag yet; this shows questions that needed help before and he now gets on his own."),
+      h("p",{},h("b",{},"Still working on: "), w.working.length ? w.working.slice(0,6).join(" · ") : "nothing; he handled everything without much help."));
+  }
+  const write = h("button",{class:"tbtn",hidden:true,onclick:async ()=>{
+    const s = await getSample(); if(!s) return;
+    write.disabled = true; status.textContent = "Writing the note…";
+    try{
+      const r = await s(`Write a short, warm weekly note to Finn's parent, Dell, about Finn's iPad practice (Finn is 6, first grade; math uses Singapore Math; he also studies French and English reading). Use only these facts: ${JSON.stringify(w)}.
+Format: 3 short paragraphs, plain text, no headings or bullets, under 120 words total. 1) What he practised and how it went, praising effort. 2) What clicked and what he's still working on, in parent-friendly words. 3) One or two 2-minute ideas to reinforce it at dinner or bedtime, matched to what he's working on (for math use number bonds or making 10; for French, use the words in a silly sentence; for reading, sound out a word on a sign). Don't invent facts.`, {modelTier:"default", cache:false});
+      out.replaceChildren(...(r.text||"").trim().split(/\n\s*\n/).map(p=>h("p",{},p)));
+      status.textContent = "";
+    }catch(e){ status.textContent = "Couldn't write the note right now. The summary above is still accurate."; }
+    write.disabled = false;
+  }},"✍️ Write it as a friendly note");
+  if(w.sessions) getSample().then(s=>{ write.hidden = !s; });
+  const copy = h("button",{class:"tbtn",onclick:async ()=>{ const txt = out.innerText; try{ await navigator.clipboard.writeText(txt); status.textContent="Copied."; }catch(e){ const r=document.createRange(); r.selectNodeContents(out); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); status.textContent="Selected. Use Copy from the menu."; } }},"Copy");
+  return h("div",{class:"panel"}, h("h2",{},"This week's note"), out, h("div",{class:"tbtns"}, write, w.sessions?copy:null), status);
+}
+function sessionPanel(){
+  const sel = h("select",{id:"sessionlimit",style:"font-size:1rem;padding:8px;border-radius:10px"},
+    [[10,"10 minutes"],[12,"12 minutes"],[15,"15 minutes"],[20,"20 minutes"],[0,"No stopping point"]].map(([v,l])=>h("option",{value:String(v)},l)));
+  sel.value = String(sessionLimitMin());
+  sel.addEventListener("change",()=>store.set("sessionLimit", +sel.value));
+  return h("div",{class:"panel"}, h("h2",{},"Session length"),
+    h("p",{},"After this long, Pip finishes the question he's on and says it's a great place to stop. Short, regular practice works better than long sittings at his age."),
+    h("div",{class:"tbtns",style:"align-items:center"}, sel));
+}
+
+/* ================= END OF LESSON ================= */
+function finish(early){
+  try{ speechSynthesis.cancel(); }catch(e){}
+  const stk = earnSticker("for finishing your practice");
+  app.replaceChildren();
+  const solo = log.filter(r=>r.ok && !r.hints && !r.tries).length;
+  const helped = log.filter(r=>!r.ok || r.hints || r.tries);
+  const msg = early ? "Great work today, Finn! That's a perfect place to stop. Your brain did lots of thinking. You earned a sticker for your practice. Go tell a grown-up one thing you learned!" : "You did it, Finn! You worked really hard today, and you earned a sticker. Go tell a grown-up one thing you learned!";
+  speak(msg);
+  const stats = store.get("history", []); stats.push({id:L.id, title:L.title, subject:L.subject, t:Date.now(), minutes:(Date.now()-(L._t0||Date.now()))/60e3, solo, total:log.length, tricky:helped.map(r=>r.text), firstTry:log.filter(r=>r.ok && !r.hints && !r.tries).map(r=>r.text), early:!!early}); store.set("history", stats.slice(-60));
+  app.append(
+    h("div",{class:"hello"}, PIP(), h("h1",{}, early ? "All done for today!" : "You finished!")),
+    h("div",{class:"stage pop"},
+      h("div",{class:"bigsticker"}, stk),
+      h("div",{class:"prompt"}, early ? "Great work! That's a perfect place to stop. Tell a grown-up one thing you learned today." : "You worked hard. Tell a grown-up one thing you learned today."),
+      h("div",{class:"list"},
+        h("div",{class:"row"},h("span",{},"Did on the first try"),h("b",{},String(solo))),
+        h("div",{class:"row"},h("span",{},"Figured out with help"),h("b",{},String(helped.filter(r=>r.ok).length)))),
+      helped.length ? h("div",{class:"list"}, h("div",{class:"muted",style:"font-size:1rem"},"For grown-ups: these needed hints, so they'll come back next time"),
+        helped.map(r=>h("div",{class:"row"},h("span",{},r.text),h("span",{class:"muted"}, r.ok ? `${r.hints} hint${r.hints===1?"":"s"}` : "shown the answer")))) : null,
+      h("button",{class:"go",onclick:home},"Back home")));
+}
+
+/* ================= GROWN-UPS ================= */
+function parentGateButton(){
+  const fill = h("span",{class:"fill"});
+  const b = h("button",{class:"linkbtn hold","aria-label":"Grown-ups: press and hold"}, fill, h("span",{style:"position:relative"},"Grown-ups (hold)"));
+  let timer, start;
+  const down = (e)=>{ e.preventDefault(); start=Date.now(); timer=setInterval(()=>{ const p=Math.min(1,(Date.now()-start)/1500); fill.style.width=(p*100)+"%"; if(p>=1){ clearInterval(timer); grownups(); } },30); };
+  const up = ()=>{ clearInterval(timer); fill.style.width="0"; };
+  b.addEventListener("pointerdown",down); b.addEventListener("pointerup",up); b.addEventListener("pointerleave",up);
+  b.addEventListener("keydown",e=>{ if(e.key==="Enter") grownups(); });
+  return b;
+}
+function voicePanel(){
+  loadVoices();
+  const panel = h("div",{class:"panel"}, h("h2",{},"Voices"),
+    h("p",{},"Pick the voice that sounds most natural. Automatic uses the best one it can find and skips the robot-sounding voices."));
+  [["en-US","English","Hi Finn! What is 8 plus 5? Can you make a 10 first?"],["fr-FR","French","Le chat est bleu. Le poisson est jaune."]].forEach(([lang,label,sample])=>{
+    const key = lang.slice(0,2);
+    const sel = h("select",{id:"voice-"+key,style:"font-size:1rem;padding:8px;border-radius:10px;max-width:100%"});
+    sel.append(h("option",{value:"auto"},"Automatic (best available)"));
+    if(tts) sel.append(h("option",{value:"claude"},"Claude voice"));
+    rankedVoices(lang).forEach(({v,s})=>sel.append(h("option",{value:v.voiceURI}, v.name + (s>=60?" ★":""))));
+    sel.value = store.get("voice."+key,"auto"); if(sel.selectedIndex<0) sel.value="auto";
+    sel.addEventListener("change",()=>{ store.set("voice."+key, sel.value); speak(sample, lang); });
+    panel.append(h("div",{class:"tbtns",style:"align-items:center"}, h("b",{style:"min-width:5em"},label), sel,
+      h("button",{class:"tbtn",onclick:()=>speak(sample, lang)},"🔊 Try it")));
+  });
+  if(!tts && (bestIsBasic("en-US") || bestIsBasic("fr-FR"))){
+    panel.append(h("p",{},"For a much more natural voice, download a free high-quality voice on the iPad (one time, about 2 minutes):"),
+      h("ol",{style:"margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px;max-width:60ch"},
+        h("li",{},"Open Settings, then Accessibility, then Spoken Content, then Voices."),
+        h("li",{},"Tap English and choose a voice marked Premium or Enhanced, such as Ava (Premium) or Zoe (Premium). Tap the download button."),
+        h("li",{},"Go back, tap French, and download Thomas (Enhanced) or Audrey (Enhanced)."),
+        h("li",{},"Close and reopen this page. Voices marked ★ above are the high-quality ones.")));
+  }
+  return panel;
+}
+function grownups(){
+  app.replaceChildren();
+  const hist = store.get("history", []).slice(-10).reverse();
+  const status = h("div",{class:"status",role:"status"});
+  const file = h("input",{type:"file",id:"hwphoto",accept:"image/*",style:"font-size:1rem"});
+  const subjSel = h("select",{id:"hwsubj",style:"font-size:1rem;padding:8px;border-radius:10px"}, h("option",{value:""},"Let Claude decide"), h("option",{value:"math"},"Math"), h("option",{value:"french"},"French"), h("option",{value:"english"},"English"));
+  const makeBtn = h("button",{class:"go",style:"font-size:1.2rem;min-height:56px;padding:10px 24px",onclick:()=>makeFromPhoto(file, subjSel.value, status, makeBtn)},"Make a lesson");
+  const code = h("textarea",{id:"lessoncode",placeholder:"Paste a lesson code here"});
+  const mine = store.get("lessons", []);
+  app.append(
+    h("div",{class:"top"}, h("button",{class:"iconbtn","aria-label":"Home",onclick:home},"🏠"), h("h1",{style:"font-size:1.8rem"},"For grown-ups")),
+    h("div",{class:"panel"},
+      h("h2",{},"How this works"),
+      h("p",{},"Finn does his paper homework first. Then he opens one practice here, about 10 minutes. The questions practise the same skills with different numbers and words, so it never just repeats the worksheet."),
+      h("p",{},"Pip, the helper, never gives the answer first. A wrong try gets a nudge, then a strategy with a picture, then a solved example of a similar problem. Questions he needed help with come back later, because remembering after a gap is what makes learning stick."),
+      h("p",{},"Tap 🔊 to hear any instruction. 'Talk to Pip' lets Finn say his answer or tell Pip what's tricky: he taps the box, then the 🎤 on the iPad keyboard, and talks. Every question has two written hints and a solved example of a similar problem, so Pip always has a next step. Stickers are earned for not giving up, remembering old questions, and finishing, never for speed.")),
+    voicePanel(),
+    h("div",{class:"panel"},
+      h("h2",{},"New lessons from homework"),
+      h("p",{},"Send photos of Finn's homework to the Finn HW help project. New practice for the same skills is added to this app, usually the same evening. Pull down or reopen the app to see it."),
+      (photoRow = h("div",{class:"tbtns",style:"align-items:center",hidden:true}, file, subjSel, makeBtn)), status),
+    weeklyPanel(),
+    sessionPanel(),
+    h("div",{class:"panel"},
+      h("h2",{},"Recent practice"),
+      hist.length ? h("div",{class:"list"}, hist.map(r=>h("div",{class:"row"}, h("span",{}, new Date(r.t).toLocaleDateString()+" · "+r.title), h("span",{class:"muted"}, `${r.solo}/${r.total} first try`+(r.tricky.length? " · tricky: "+r.tricky.slice(0,3).join(", "):""))))) : h("p",{class:"muted"},"Nothing yet. Results stay on this iPad.")),
+    h("div",{class:"panel"},
+      h("h2",{},"Lesson codes"),
+      h("p",{},"Paste a lesson code you were given to add it to Finn's home screen."),
+      code,
+      h("div",{class:"tbtns"},
+        h("button",{class:"tbtn",onclick:()=>{ try{ addLesson(JSON.parse(code.value)); status2.textContent="Added. It's on the home screen."; }catch(e){ status2.textContent="That code didn't work: "+e.message; } }},"Add lesson"),
+        mine.length ? h("button",{class:"tbtn",onclick:()=>{ store.set("lessons",[]); status2.textContent="Removed lessons made from homework."; }},"Remove homework lessons") : null,
+        h("button",{class:"tbtn",onclick:()=>{ store.set("prog",{}); store.set("history",[]); status2.textContent="Progress cleared."; }},"Clear progress")),
+      (status2 = h("div",{class:"status",role:"status"})))
+  );
+  getSample().then(s=>{ if(s && photoRow) photoRow.hidden = false; });
+}
+let status2, photoRow;
+function validateLesson(l){
+  if(!l || typeof l!=="object") throw new Error("not a lesson");
+  if(!["math","french","english"].includes(l.subject)) throw new Error("subject must be math, french or english");
+  if(!Array.isArray(l.items) || !l.items.length) throw new Error("no questions");
+  l.items = l.items.filter(it=>{
+    if(it.type==="number") return evalExpr(it.expr||"")!=null;           // the app computes the answer itself
+    if(it.type==="choice") return Array.isArray(it.options) && it.options.length>=2 && Number.isInteger(it.answer) && it.answer>=0 && it.answer<it.options.length;
+    if(it.type==="build") return typeof it.word==="string" && Array.isArray(it.tiles) && it.word.split("").every(c=>it.tiles.includes(c));
+    if(it.type==="repeat") return it.listen && it.listen.say;
+    return false;
+  });
+  if(!l.items.length) throw new Error("no valid questions");
+  l.items.forEach(it=>{ it.hints = Array.isArray(it.hints)? it.hints.slice(0,2).map(String) : []; it.text = String(it.text||""); it.say = String(it.say||it.text); it.worked = String(it.worked||"");
+    if(it.visual){ const vs=(Array.isArray(it.visual)?it.visual:[it.visual]).filter(v=>v&&["frames","take","bond","bar"].includes(v.kind)&&(v.kind!=="bar"||Array.isArray(v.parts))); if(vs.length) it.visual=vs; else delete it.visual; } });
+  l.id = l.id || ("hw-"+Date.now()); l.title = String(l.title||"Homework practice"); l.source = "From homework";
+  return l;
+}
+function addLesson(l){ l = validateLesson(l); const all = store.get("lessons",[]).filter(x=>x.id!==l.id); all.unshift(l); store.set("lessons", all.slice(0,30)); return l; }
+
+async function makeFromPhoto(file, subj, status, btn){
+  const f = file.files && file.files[0];
+  if(!f){ status.textContent = "Choose a photo first."; return; }
+  const s = await getSample();
+  if(!s){ status.textContent = "Lesson making isn't available in this view. Send the photo in your Claude project instead."; return; }
+  let lim = null; try{ lim = await s.limits(); }catch(e){}
+  if(!lim || !lim.images){ status.textContent = "Photos can't be sent from this view. Send the photo in your Claude project instead."; return; }
+  btn.disabled = true; status.textContent = "Reading the homework and writing new practice… (about a minute)";
+  const example = JSON.stringify(SAMPLE_LESSONS.find(x=>x.subject===(subj||"math")) || SAMPLE_LESSONS[0]).slice(0, 6000);
+  const prompt = `You are making iPad practice for Finn, a 6-year-old first grader. Look at the photo of his homework${subj? " ("+subj+")":""}.
+1. Identify the subject and the exact skills it practises.
+2. Write ONE new lesson of 7 or 8 questions that practises the SAME skills at the SAME difficulty but does NOT copy the worksheet:
+   - math: different numbers, same problem types; mix in 1-2 older skills. Use only + and - in "expr". Finn's school uses SINGAPORE MATH: follow concrete-pictorial-abstract, and use its strategies and words (number bond, part, whole, make 10, count on, count back, subtract from 10, bar model, fact family). Prefer making 10 and part-whole thinking over counting by ones in hints and worked examples. "visual" may be one object or an array: {"kind":"frames","a":..,"b":..} ten-frame counters; {"kind":"take","n":..,"take":..} crossing out; {"kind":"bond","whole":..,"a":..,"b":..} number bond; {"kind":"bar","parts":[..,..],"whole":..} part-whole bar model. Use "?" for the unknown in bond/bar. Early questions show the picture (showVisual true), later ones hide it until a hint.
+   - french: use the SAME French words from the homework in new sentences, pictures (emoji) and listening tasks. Put French audio in listen/options with "lang":"fr-FR".
+   - english: same phonics pattern or sight words, but new words and sentences.
+3. Every question needs: "say" (what is read aloud, short), "hints" (exactly 2: a nudge, then a strategy; never the answer), "worked" (a solved example of a SIMILAR but different problem, ending with "Now you try."). Add "explain" to 2-3 questions.
+4. Instructions must make sense to a pre-reader when read aloud. Keep sentences short.
+Return ONLY a JSON object in exactly this format (this is an example lesson):
+${example}`;
+  try{
+    const lesson = await s.json(prompt, {images:[f], modelTier:"complex"});
+    const l = addLesson(lesson);
+    status.textContent = `Made "${l.title}" with ${l.items.length} questions. It's on Finn's home screen.`;
+  }catch(e){
+    status.textContent = "That didn't work ("+(e && (e.code||e.message) || "error")+"). Try a clearer photo, or send it in your Claude project.";
+  }finally{ btn.disabled = false; }
+}
+
+home();
+if("serviceWorker" in navigator && location.protocol==="https:"){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+</script>
+</body>
+</html>
